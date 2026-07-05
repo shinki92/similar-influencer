@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import YouTubeNav from "@/components/YouTubeNav";
 import { formatCount } from "@/lib/utils";
@@ -19,6 +19,7 @@ interface Analytics {
 function MainContent() {
   const searchParams = useSearchParams();
   const bizCode = searchParams.get("bizCode") || "";
+  const channelIdParam = searchParams.get("channelId") || "";
 
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -26,8 +27,8 @@ function MainContent() {
   const [channel, setChannel] = useState<YouTubeChannel | null>(null);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
 
-  const handleAnalyze = async () => {
-    if (!input.trim()) return;
+  const runAnalyze = useCallback(async (target: string) => {
+    if (!target.trim()) return;
     setIsLoading(true);
     setError("");
     setChannel(null);
@@ -37,7 +38,7 @@ function MainContent() {
       const res = await fetch("/api/youtube-analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: input.trim() }),
+        body: JSON.stringify({ username: target.trim() }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -51,7 +52,17 @@ function MainContent() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  const handleAnalyze = () => runAnalyze(input);
+
+  // 다른 페이지에서 channelId 파라미터로 넘어온 경우 자동 분석
+  useEffect(() => {
+    if (channelIdParam) {
+      setInput(channelIdParam);
+      runAnalyze(channelIdParam);
+    }
+  }, [channelIdParam, runAnalyze]);
 
   const handleTrack = async () => {
     if (!channel || !bizCode) return;

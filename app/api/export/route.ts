@@ -26,8 +26,8 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    interface ResultItem {
-      profile: {
+    interface InstaResultItem {
+      profile?: {
         username: string;
         name: string;
         bio: string;
@@ -37,21 +37,58 @@ export async function GET(request: NextRequest) {
         isVerified: boolean;
         externalUrl: string | null;
       };
+      channel?: {
+        channelId: string;
+        title: string;
+        description: string;
+        subscriberCount: number;
+        videoCount: number;
+        viewCount: number;
+        customUrl: string | null;
+      };
     }
 
-    const results = data.results as ResultItem[];
+    const results = data.results as InstaResultItem[];
 
-    const rows = results.map((item) => ({
-      계정명: `@${item.profile.username}`,
-      이름: item.profile.name,
-      바이오: item.profile.bio,
-      팔로워: item.profile.followersCount,
-      팔로잉: item.profile.followingCount,
-      게시물수: item.profile.postsCount,
-      인증여부: item.profile.isVerified ? "Y" : "N",
-      외부링크: item.profile.externalUrl || "",
-      프로필URL: `https://instagram.com/${item.profile.username}`,
-    }));
+    // 인스타/유튜브 기록 모두 지원
+    const rows = results
+      .map((item) => {
+        if (item.profile) {
+          return {
+            계정명: `@${item.profile.username}`,
+            이름: item.profile.name,
+            바이오: item.profile.bio,
+            팔로워: item.profile.followersCount,
+            팔로잉: item.profile.followingCount,
+            게시물수: item.profile.postsCount,
+            인증여부: item.profile.isVerified ? "Y" : "N",
+            외부링크: item.profile.externalUrl || "",
+            프로필URL: `https://instagram.com/${item.profile.username}`,
+          };
+        }
+        if (item.channel) {
+          return {
+            계정명: item.channel.customUrl || item.channel.channelId,
+            이름: item.channel.title,
+            바이오: item.channel.description,
+            팔로워: item.channel.subscriberCount,
+            팔로잉: 0,
+            게시물수: item.channel.videoCount,
+            인증여부: "",
+            외부링크: "",
+            프로필URL: `https://youtube.com/channel/${item.channel.channelId}`,
+          };
+        }
+        return null;
+      })
+      .filter((r): r is NonNullable<typeof r> => r !== null);
+
+    if (rows.length === 0) {
+      return NextResponse.json(
+        { error: "내보낼 데이터가 없습니다." },
+        { status: 404 }
+      );
+    }
 
     const worksheet = XLSX.utils.json_to_sheet(rows);
     const workbook = XLSX.utils.book_new();
