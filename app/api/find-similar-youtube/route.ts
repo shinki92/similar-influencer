@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
     console.log("[youtube] 결과:", similarResults.length, "개");
 
     // 4. 기록 저장
-    saveSearchHistory(bizCode, `[YouTube] ${inputChannel?.title || rawInput}`, similarResults);
+    await saveSearchHistory(bizCode, `[YouTube] ${inputChannel?.title || rawInput}`, similarResults);
 
     return NextResponse.json({
       results: similarResults,

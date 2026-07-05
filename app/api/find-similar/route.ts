@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
     console.log("[find-similar] 최종 결과:", results.length, "개");
 
     // 4. 기록 저장
-    saveSearchHistory(bizCode, username, results);
+    await saveSearchHistory(bizCode, username, results);
 
     return NextResponse.json({
       results,

@@ -1,40 +1,40 @@
--- 사용자 (bizCode 기반)
-CREATE TABLE users (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  biz_code VARCHAR(20) UNIQUE NOT NULL,
-  daily_search_limit INT DEFAULT 10,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
+-- =====================================================
+-- 인스타/유튜브 인플루언서 찾기 - Supabase 스키마
+-- Supabase 대시보드 > SQL Editor 에서 이 전체를 실행하세요.
+-- =====================================================
 
--- 검색 기록
-CREATE TABLE search_history (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-  username VARCHAR(100) NOT NULL,
-  results JSONB,
-  searched_at TIMESTAMPTZ DEFAULT NOW()
+-- 1) 검색 기록 (인스타/유튜브 공용)
+CREATE TABLE IF NOT EXISTS search_history (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  biz_code    TEXT NOT NULL,
+  username    TEXT NOT NULL,
+  results     JSONB,
+  searched_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_history_bizcode ON search_history (biz_code, searched_at DESC);
 
--- 일일 검색 횟수 추적
-CREATE TABLE daily_usage (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-  search_date DATE DEFAULT CURRENT_DATE,
-  search_count INT DEFAULT 0,
-  UNIQUE(user_id, search_date)
-);
-
--- 크롤링 캐시 (동일 계정 재크롤링 방지)
-CREATE TABLE instagram_cache (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  username VARCHAR(100) UNIQUE NOT NULL,
+-- 2) 인스타그램 프로필 캐시 (24시간)
+CREATE TABLE IF NOT EXISTS instagram_cache (
+  username     TEXT PRIMARY KEY,
   profile_data JSONB,
-  posts_data JSONB,
-  cached_at TIMESTAMPTZ DEFAULT NOW()
+  posts_data   JSONB,
+  cached_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 인덱스
-CREATE INDEX idx_search_history_user ON search_history(user_id);
-CREATE INDEX idx_daily_usage_user_date ON daily_usage(user_id, search_date);
-CREATE INDEX idx_instagram_cache_username ON instagram_cache(username);
-CREATE INDEX idx_instagram_cache_cached_at ON instagram_cache(cached_at);
+-- 3) 유튜브 채널 성장 추적
+CREATE TABLE IF NOT EXISTS yt_tracking (
+  biz_code    TEXT NOT NULL,
+  channel_id  TEXT NOT NULL,
+  title       TEXT,
+  thumbnail   TEXT,
+  custom_url  TEXT,
+  snapshots   JSONB NOT NULL DEFAULT '[]'::jsonb,
+  added_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (biz_code, channel_id)
+);
+CREATE INDEX IF NOT EXISTS idx_tracking_bizcode ON yt_tracking (biz_code, added_at DESC);
+
+-- =====================================================
+-- 서버(Service Role Key)로만 접근하므로 RLS는 비활성 상태로 둡니다.
+-- (anon 키는 클라이언트에서 사용하지 않습니다.)
+-- =====================================================

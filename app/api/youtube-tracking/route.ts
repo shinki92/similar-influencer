@@ -16,14 +16,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "bizCode 필요" }, { status: 400 });
   }
 
-  const channels = getTrackedChannels(bizCode);
+  const channels = await getTrackedChannels(bizCode);
 
   // refresh=1 이면 모든 채널의 현재 데이터를 가져와서 스냅샷 추가
   if (refresh && channels.length > 0) {
     const ids = channels.map((c) => c.channelId);
     const fresh = await fetchChannelDetail(ids);
     for (const f of fresh) {
-      addChannelToTracking(bizCode, {
+      await addChannelToTracking(bizCode, {
         channelId: f.channelId,
         title: f.title,
         thumbnail: f.thumbnail,
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
         viewCount: f.viewCount,
       });
     }
-    return NextResponse.json({ channels: getTrackedChannels(bizCode) });
+    return NextResponse.json({ channels: await getTrackedChannels(bizCode) });
   }
 
   return NextResponse.json({ channels });
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "채널을 찾을 수 없음" }, { status: 404 });
     }
 
-    addChannelToTracking(bizCode, {
+    await addChannelToTracking(bizCode, {
       channelId: channels[0].channelId,
       title: channels[0].title,
       thumbnail: channels[0].thumbnail,
@@ -83,6 +83,6 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "필수값 누락" }, { status: 400 });
   }
 
-  removeTrackedChannel(bizCode, channelId);
+  await removeTrackedChannel(bizCode, channelId);
   return NextResponse.json({ success: true });
 }

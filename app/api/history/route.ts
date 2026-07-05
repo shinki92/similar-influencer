@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const history = getSearchHistory(bizCode);
+    const history = await getSearchHistory(bizCode);
 
     return NextResponse.json({
       history: history.map((h) => ({

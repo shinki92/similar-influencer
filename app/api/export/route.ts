@@ -16,8 +16,8 @@ export async function GET(request: NextRequest) {
     }
 
     const data = searchId
-      ? getSearchResultById(bizCode, searchId)
-      : getLatestSearchResult(bizCode);
+      ? await getSearchResultById(bizCode, searchId)
+      : await getLatestSearchResult(bizCode);
 
     if (!data?.results) {
       return NextResponse.json(
