@@ -18,8 +18,18 @@ export default function YouTubeNav() {
   const qs = bizCode ? `?bizCode=${bizCode}` : "";
 
   return (
-    <div className="bg-white border-b border-gray-200">
-      <div className="max-w-5xl mx-auto flex overflow-x-auto">
+    <>
+      {/* 로고 헤더 */}
+      <div className="bg-white border-b border-gray-100">
+        <div className="max-w-5xl mx-auto px-4 py-3">
+          <Link href={`/${qs}`}>
+            <img src="/wehave-logo.png" alt="wehave" className="h-8 w-auto" />
+          </Link>
+        </div>
+      </div>
+
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-5xl mx-auto flex overflow-x-auto">
         {TABS.map((tab) => {
           const isActive =
             tab.href === pathname ||
@@ -41,7 +51,8 @@ export default function YouTubeNav() {
             </Link>
           );
         })}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

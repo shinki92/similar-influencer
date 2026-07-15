@@ -186,6 +186,13 @@ function MainContent() {
 
   return (
     <main className="min-h-screen">
+      {/* 로고 헤더 */}
+      <div className="bg-white border-b border-gray-100">
+        <div className="max-w-5xl mx-auto px-4 py-3">
+          <img src="/wehave-logo.png" alt="wehave" className="h-8 w-auto" />
+        </div>
+      </div>
+
       {/* 플랫폼 탭 */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-5xl mx-auto flex overflow-x-auto">
@@ -255,6 +262,11 @@ function MainContent() {
           {isInsta
             ? "⚠️ 인스타 검색은 월 20회로 제한됩니다 (1회 검색당 6회 소모)"
             : "✅ 유사 채널 검색은 하루 약 30회 가능합니다 (채널 분석은 사실상 무제한)"}
+        </p>
+
+        <p className="text-center text-gray-400 mt-3 text-xs max-w-xl mx-auto leading-relaxed">
+          본 서비스는 wehave 내부 임직원 전용입니다. 모든 사용 내역은 로그로 기록되며,
+          외부 공유 및 외부인 사용 시 발생하는 비용은 청구될 수 있습니다.
         </p>
       </div>
 
