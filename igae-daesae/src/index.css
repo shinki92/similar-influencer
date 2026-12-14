@@ -1,0 +1,54 @@
+:root {
+  font-family:
+    'Toss Product Sans', 'Tossface', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard',
+    'Noto Sans KR', 'Malgun Gothic', sans-serif;
+
+  /* TDS adaptive 토큰(다크 모드 자동 대응)을 우선 쓰고, 없으면 라이트 값으로 */
+  --c-text: var(--adaptiveGrey900, #191f28);
+  --c-text-sub: var(--adaptiveGrey700, #4e5968);
+  --c-text-weak: var(--adaptiveGrey600, #6b7684);
+  --c-text-hint: var(--adaptiveGrey500, #8b95a1);
+  --c-line: var(--adaptiveGrey200, #e5e8eb);
+  --c-fill: var(--adaptiveGrey100, #f2f4f6);
+  --c-bg: var(--adaptiveBackground, #ffffff);
+  --c-blue: var(--adaptiveBlue500, #3182f6);
+  --c-blue-weak: var(--adaptiveBlue50, #e8f3ff);
+  --c-red: var(--adaptiveRed500, #f04452);
+  --c-red-weak: var(--adaptiveRed50, #ffeeee);
+  --tabbar-h: 58px;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--c-bg);
+  color: var(--c-text);
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+button {
+  font-family: inherit;
+}
+
+@media (min-width: 481px) {
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background-color: var(--c-fill);
+  }
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--c-blue);
+  outline-offset: 2px;
+}

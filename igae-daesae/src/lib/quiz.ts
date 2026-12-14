@@ -1,0 +1,70 @@
+import type { QuizQuestion, Trend } from './types';
+
+/** 점수(5점 만점) → 트렌드 나이 */
+const TREND_AGE: Record<number, number> = { 5: 19, 4: 21, 3: 26, 2: 33, 1: 41, 0: 55 };
+
+const COMMENTS: Record<number, string> = {
+  5: '완벽해요. 이번 주 밈은 이미 다 꿰고 있네요.',
+  4: '거의 다 왔어요. 단톡방에서 설명해 주는 쪽이에요.',
+  3: '딱 평균이에요. 절반은 알고 절반은 눈치로 웃었죠.',
+  2: '조금 늦었지만 괜찮아요. 해설만 보면 금방 따라잡아요.',
+  1: '요즘 말이 낯설죠. 이번 주 카드 5장만 훑어봐요.',
+  0: '오히려 좋아요. 오늘부터 배우면 다 새로워요.',
+};
+
+export interface QuizResult {
+  score: number;
+  total: number;
+  /** 5점 만점으로 환산한 점수(문항 수가 5가 아닐 때 대비) */
+  scoreOutOf5: number;
+  trendAge: number;
+  comment: string;
+}
+
+export function gradeQuiz(questions: QuizQuestion[], answers: (number | null)[]): QuizResult {
+  const total = questions.length;
+  const score = questions.reduce((sum, q, i) => sum + (answers[i] === q.answer ? 1 : 0), 0);
+  const scoreOutOf5 = total === 5 ? score : total > 0 ? Math.round((score / total) * 5) : 0;
+  return { score, total, scoreOutOf5, trendAge: TREND_AGE[scoreOutOf5], comment: COMMENTS[scoreOutOf5] };
+}
+
+/** 결과 카드에 넣을 이번 주 키워드 1~2개 (가능하면 구분이 다른 것으로) */
+export function pickWeekKeywords(trends: Trend[]): string[] {
+  if (trends.length === 0) return [];
+  const first = trends[0];
+  const second = trends.find((t) => t.kind !== first.kind) ?? trends[1];
+  return second ? [first.keyword, second.keyword] : [first.keyword];
+}
+
+export function buildShareText(result: QuizResult, keywords: string[]): string {
+  const lines = [
+    '이개대새 · 이번 주 밈력 테스트',
+    `내 점수 ${result.score}/${result.total} · 트렌드 나이 ${result.trendAge}세 🔥`,
+  ];
+  if (keywords.length > 0) lines.push(`이번 주 키워드: ${keywords.join(', ')}`);
+  lines.push("너도 풀어봐 → 토스에서 '이개대새'");
+  return lines.join('\n');
+}
+
+/**
+ * 문제와 관련된 같은 주차 트렌드 카드를 찾아요.
+ * 시트에 연결 키가 없어서, 키워드(또는 키워드 단어)가 질문·해설에 얼마나 등장하는지로 골라요.
+ */
+export function findRelatedTrend(question: QuizQuestion, trends: Trend[]): Trend | null {
+  const text = `${question.question} ${question.explanation}`;
+  let best: Trend | null = null;
+  let bestScore = 0;
+  for (const trend of trends) {
+    let score = 0;
+    if (question.question.includes(trend.keyword)) score += 20;
+    else if (text.includes(trend.keyword)) score += 10;
+    for (const token of trend.keyword.split(/\s+/)) {
+      if (token.length >= 2 && text.includes(token)) score += question.question.includes(token) ? 2 : 1;
+    }
+    if (score > bestScore) {
+      best = trend;
+      bestScore = score;
+    }
+  }
+  return best;
+}
