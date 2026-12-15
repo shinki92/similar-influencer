@@ -38,11 +38,11 @@ export function pickWeekKeywords(trends: Trend[]): string[] {
 
 export function buildShareText(result: QuizResult, keywords: string[]): string {
   const lines = [
-    '이개대새 · 이번 주 밈력 테스트',
+    '젊으니테스트 · 이번 주 유행어 5문항',
     `내 점수 ${result.score}/${result.total} · 트렌드 나이 ${result.trendAge}세 🔥`,
   ];
   if (keywords.length > 0) lines.push(`이번 주 키워드: ${keywords.join(', ')}`);
-  lines.push("너도 풀어봐 → 토스에서 '이개대새'");
+  lines.push("너도 풀어봐 → 토스에서 '젊으니테스트'");
   return lines.join('\n');
 }
 

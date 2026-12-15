@@ -1,6 +1,6 @@
-# 이개대새
+# 젊으니테스트
 
-주간 밈력 테스트 & 트렌드 사전 — 앱인토스(Apps in Toss) 미니앱.
+유행어로 알아보는 내 트렌드 나이 — 앱인토스(Apps in Toss) 미니앱.
 매주 바뀌는 5문항 테스트 → 트렌드 나이 결과 → 이번 주 유행어·챌린지 카드와 카톡 예문 → 월·목 알림.
 
 - React 18 + TypeScript + Vite, TDS(`@toss/tds-mobile`), `@apps-in-toss/web-framework` 3.x
@@ -49,7 +49,7 @@ src/components/            TabBar, TrendCard, BannerAd, SkeletonCards
 
 1. `src/config/ads.ts` — 콘솔에서 발급한 광고 그룹 ID로 교체 (테스트는 반드시 테스트 ID로만)
 2. `src/config/notification.ts` — 콘솔 > 미니앱 > 스마트발송 템플릿 코드로 교체
-3. 콘솔 미니앱 정보에 한글 이름 '이개대새'·로고 등록, 앱 ID가 `igae-daesae`인지 확인
+3. 콘솔 미니앱 정보에 한글 이름 '젊으니테스트'·로고 등록, 앱 ID가 `igae-daesae`인지 확인
 4. 샌드박스/실기기에서 보상형 광고(보상 이벤트)·배너·알림 동의·공유 시트 확인
 
 > 개발용 devtools mock의 `Ads.showFullScreenAd`는 보상 이벤트 없이 닫힘(`dismissed`)만 내보내요.

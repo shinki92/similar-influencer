@@ -36,7 +36,7 @@ export function QuizTab(props: Props) {
     return (
       <main className="screen">
         <header className="screen-head">
-          <p className="eyebrow">이개대새</p>
+          <p className="eyebrow">젊으니테스트</p>
           <h1 className="title">이번 주 밈력 테스트</h1>
         </header>
         <SkeletonCards count={2} />
@@ -58,7 +58,7 @@ function Intro({ week, questions, onStart, onOpenTrend }: Props) {
   return (
     <main className="screen">
       <header className="screen-head">
-        <p className="eyebrow">이개대새</p>
+        <p className="eyebrow">젊으니테스트</p>
         <h1 className="title">요즘 말, 어디까지 알아요?</h1>
       </header>
 

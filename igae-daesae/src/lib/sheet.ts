@@ -282,8 +282,8 @@ export async function loadContent({ force = false }: { force?: boolean } = {}): 
   const sheetQuiz = quizRes.status === 'fulfilled' && quizRes.value.length > 0 ? quizRes.value : null;
 
   if (import.meta.env.DEV) {
-    console.info('[이개대새] trends', sheetTrends?.length ?? '실패→폴백', sheetTrends ?? trendsRes);
-    console.info('[이개대새] quiz', sheetQuiz?.length ?? '실패→폴백', sheetQuiz ?? quizRes);
+    console.info('[젊으니테스트] trends', sheetTrends?.length ?? '실패→폴백', sheetTrends ?? trendsRes);
+    console.info('[젊으니테스트] quiz', sheetQuiz?.length ?? '실패→폴백', sheetQuiz ?? quizRes);
   }
 
   if (!sheetTrends && !sheetQuiz) {
