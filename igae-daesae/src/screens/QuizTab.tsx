@@ -198,11 +198,13 @@ function Result({ questions, answers, trends, reviewUnlocked, onRestart, onUnloc
         ) : (
           <>
             <Button display="block" size="large" variant="weak" color="dark" loading={gate.pending} onClick={gate.request}>
-              광고 보고 오답·해설 보기
+              {gate.adFree ? '오답·해설 보기' : '광고 보고 오답·해설 보기'}
             </Button>
-            <p className="hint mt-8" style={{ textAlign: 'center' }}>
-              짧은 광고를 끝까지 보면 5문항 해설이 열려요.
-            </p>
+            {!gate.adFree && (
+              <p className="hint mt-8" style={{ textAlign: 'center' }}>
+                짧은 광고를 끝까지 보면 5문항 해설이 열려요.
+              </p>
+            )}
           </>
         )}
       </div>

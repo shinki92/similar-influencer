@@ -100,7 +100,7 @@ export function TrendsTab({ content, refreshing, onRefresh, focus, archiveUnlock
           >
             <span>
               지난주 트렌드
-              <small>{archiveOpen ? '접기' : needsAd ? '광고 보고 펼쳐보기' : '펼쳐보기'}</small>
+              <small>{archiveOpen ? '접기' : needsAd && !gate.adFree ? '광고 보고 펼쳐보기' : '펼쳐보기'}</small>
             </span>
             <span aria-hidden="true">{archiveOpen ? '⌃' : '⌄'}</span>
           </button>

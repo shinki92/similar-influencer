@@ -20,6 +20,40 @@ interface Slot {
 
 const slots = new Map<string, Slot>();
 
+/**
+ * 광고 사용 불가 상태.
+ * - 'restricted': 광고가 제한된 지면(에러 1005 등) → 이번 세션에서는 다시 요청하지 않아요.
+ * - 'cooldown': 일시 실패 → 잠깐 동안 재요청하지 않아요(짧은 간격 반복 요청 금지).
+ */
+const LOAD_RETRY_COOLDOWN_MS = 60_000;
+let restricted = false;
+let cooldownUntil = 0;
+const listeners = new Set<() => void>();
+
+function isRestrictedError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return String(error ?? '').includes('1005');
+  const e = error as { code?: unknown; message?: unknown };
+  return String(e.code ?? '') === '1005' || String(e.message ?? '').includes('1005');
+}
+
+function markLoadFailed(error: unknown) {
+  if (isRestrictedError(error)) restricted = true;
+  else cooldownUntil = Date.now() + LOAD_RETRY_COOLDOWN_MS;
+  listeners.forEach((fn) => fn());
+}
+
+/** 지금은 광고 없이 바로 열어줘야 하는 상태인지 (미지원·제한·최근 실패). */
+export function isRewardedAdUnavailableNow(): boolean {
+  return restricted || Date.now() < cooldownUntil || !isRewardedAdSupported();
+}
+
+export function subscribeRewardedAdAvailability(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
 function getSlot(adGroupId: string): Slot {
   let slot = slots.get(adGroupId);
   if (!slot) {
@@ -56,6 +90,7 @@ function settleLoad(slot: Slot, loaded: boolean) {
 export function preloadRewardedAd(adGroupId: string): void {
   const slot = getSlot(adGroupId);
   if (slot.status !== 'idle' || !isRewardedAdSupported()) return;
+  if (restricted || Date.now() < cooldownUntil) return;
   slot.status = 'loading';
   try {
     slot.cleanupLoad = Ads.loadFullScreenAd({
@@ -63,9 +98,13 @@ export function preloadRewardedAd(adGroupId: string): void {
       onEvent: (event) => {
         if (event.type === 'loaded') settleLoad(slot, true);
       },
-      onError: () => settleLoad(slot, false),
+      onError: (error) => {
+        markLoadFailed(error);
+        settleLoad(slot, false);
+      },
     });
-  } catch {
+  } catch (error) {
+    markLoadFailed(error);
     settleLoad(slot, false);
   }
 }
@@ -134,6 +173,7 @@ export async function showRewardedAd(adGroupId: string): Promise<RewardedAdResul
               earned = true;
               break;
             case 'failedToShow':
+              markLoadFailed(event);
               finish('unavailable');
               break;
             case 'dismissed':
@@ -142,7 +182,10 @@ export async function showRewardedAd(adGroupId: string): Promise<RewardedAdResul
               break;
           }
         },
-        onError: () => finish(earned ? 'rewarded' : 'unavailable'),
+        onError: (error) => {
+          if (!earned) markLoadFailed(error);
+          finish(earned ? 'rewarded' : 'unavailable');
+        },
       });
     } catch {
       finish('unavailable');
