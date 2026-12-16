@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { NOTIFICATION_ENABLED } from '../config/notification';
 
 export type TabId = 'quiz' | 'trends' | 'alarm';
 
@@ -44,7 +45,7 @@ const TABS: { id: TabId; label: string; icon: ReactNode }[] = [
 export function TabBar({ current, onChange }: { current: TabId; onChange: (tab: TabId) => void }) {
   return (
     <nav className="tabbar" aria-label="하단 메뉴">
-      {TABS.map((tab) => (
+      {TABS.filter((tab) => tab.id !== 'alarm' || NOTIFICATION_ENABLED).map((tab) => (
         <button
           key={tab.id}
           type="button"

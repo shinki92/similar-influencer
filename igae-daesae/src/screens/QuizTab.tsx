@@ -5,6 +5,7 @@ import { copyText, shareText } from '../lib/platform';
 import { buildShareText, findRelatedTrend, gradeQuiz, pickWeekKeywords } from '../lib/quiz';
 import { formatWeekLabel } from '../lib/sheet';
 import type { QuizQuestion, Trend } from '../lib/types';
+import { NOTIFICATION_ENABLED } from '../config/notification';
 import { useRewardGate } from '../lib/useRewardGate';
 
 export type QuizStage = 'intro' | 'question' | 'result' | 'review';
@@ -257,11 +258,13 @@ function Review({ questions, answers, trends, onBack, onOpenTrend, onGoAlarm }: 
         );
       })}
 
-      <div className="mt-24">
-        <Button display="block" size="xlarge" onClick={onGoAlarm}>
-          다음 주 테스트 알림 받기
-        </Button>
-      </div>
+      {NOTIFICATION_ENABLED && (
+        <div className="mt-24">
+          <Button display="block" size="xlarge" onClick={onGoAlarm}>
+            다음 주 테스트 알림 받기
+          </Button>
+        </div>
+      )}
     </main>
   );
 }

@@ -3,6 +3,7 @@ import './App.css';
 import { TabBar, type TabId } from './components/TabBar';
 import { loadContent } from './lib/sheet';
 import type { Content, Trend } from './lib/types';
+import { NOTIFICATION_ENABLED } from './config/notification';
 import { AlarmTab } from './screens/AlarmTab';
 import { QuizTab, type QuizStage } from './screens/QuizTab';
 import { TrendsTab } from './screens/TrendsTab';
@@ -196,7 +197,7 @@ function App() {
           onUnlockArchive={handleUnlockArchive}
         />
       )}
-      {route.tab === 'alarm' && <AlarmTab />}
+      {route.tab === 'alarm' && NOTIFICATION_ENABLED && <AlarmTab />}
 
       <TabBar current={route.tab} onChange={handleTabChange} />
     </>
