@@ -18,6 +18,8 @@ export interface QuizQuestion {
   /** 1~4 */
   answer: number;
   explanation: string;
+  /** 시트 `등록일`(YYYY-MM-DD). 없을 수 있어요. */
+  registeredAt?: string;
 }
 
 /** sheet: 시트에서 읽음 · partial: 일부만 시트 · fallback: 내장 데이터 */

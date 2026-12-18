@@ -30,9 +30,31 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
  * - 문제 순서와 보기 순서를 섞고, 정답 번호는 섞인 위치에 맞춰 다시 계산해요.
  * - seen은 이 함수가 갱신해요(전부 다 풀었으면 비우고 새로 시작).
  */
-export function pickQuizSet(pool: QuizQuestion[], seen: Set<number>, random: () => number = Math.random): QuizQuestion[] {
+const questionKey = (q: QuizQuestion) => `${q.week}#${q.no}`;
+
+/** 문제 풀에 넣는 최근 주차 수와, 문제가 풀에 남아 있는 기간 */
+const POOL_WEEKS = 3;
+const QUESTION_TTL_DAYS = 14;
+
+/**
+ * 테스트에 쓸 문제 풀. 최근 주차들의 문제를 모으고, 등록한 지 2주가 지난 문제는 빼요.
+ * (시트에서 `노출여부`를 N으로 바꾼 문제는 읽을 때 이미 빠져 있어요.)
+ * 그렇게 걸렀더니 한 세트(5문항)가 안 되면, 거르기 전 목록을 그대로 써요.
+ */
+export function buildQuizPool(quizByWeek: Record<string, QuizQuestion[]>, weeksDesc: string[], now = Date.now()): QuizQuestion[] {
+  const recent = weeksDesc.slice(0, POOL_WEEKS).flatMap((week) => quizByWeek[week] ?? []);
+  const cutoff = now - QUESTION_TTL_DAYS * 24 * 60 * 60 * 1000;
+  const live = recent.filter((q) => {
+    if (!q.registeredAt) return true;
+    const time = Date.parse(`${q.registeredAt}T00:00:00+09:00`);
+    return Number.isNaN(time) || time >= cutoff;
+  });
+  return live.length >= QUIZ_SET_SIZE ? live : recent;
+}
+
+export function pickQuizSet(pool: QuizQuestion[], seen: Set<string>, random: () => number = Math.random): QuizQuestion[] {
   const size = Math.min(QUIZ_SET_SIZE, pool.length);
-  let fresh = pool.filter((q) => !seen.has(q.no));
+  let fresh = pool.filter((q) => !seen.has(questionKey(q)));
   if (fresh.length === 0) {
     seen.clear();
     fresh = pool;
@@ -43,7 +65,7 @@ export function pickQuizSet(pool: QuizQuestion[], seen: Set<number>, random: () 
     picked.push(...rest.slice(0, size - picked.length));
     seen.clear(); // 한 바퀴 다 돌았어요
   }
-  picked.forEach((q) => seen.add(q.no));
+  picked.forEach((q) => seen.add(questionKey(q)));
 
   return shuffled(picked, random).map((q) => {
     const order = shuffled([0, 1, 2, 3], random);

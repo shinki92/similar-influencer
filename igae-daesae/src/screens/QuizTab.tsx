@@ -238,7 +238,7 @@ function Review({ questions, answers, trends, onBack, onOpenTrend, onGoAlarm }: 
         const correct = mine === q.answer;
         const related = findRelatedTrend(q, trends);
         return (
-          <article key={q.no} className="card" aria-label={`${i + 1}번 문제 ${correct ? '정답' : '오답'}`}>
+          <article key={`${q.week}#${q.no}`} className="card" aria-label={`${i + 1}번 문제 ${correct ? '정답' : '오답'}`}>
             <span className={`mark ${correct ? 'ok' : 'no'}`}>
               <span aria-hidden="true">{correct ? 'O' : 'X'}</span>
               {i + 1}번 · {correct ? '정답' : '오답'}

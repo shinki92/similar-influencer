@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
 import { TabBar, type TabId } from './components/TabBar';
-import { loadContent } from './lib/sheet';
-import { pickQuizSet } from './lib/quiz';
+import { loadContent, sortWeeksDesc } from './lib/sheet';
+import { buildQuizPool, pickQuizSet } from './lib/quiz';
 import type { Content, QuizQuestion, Trend } from './lib/types';
 import { NOTIFICATION_ENABLED } from './config/notification';
 import { AlarmTab } from './screens/AlarmTab';
@@ -80,7 +80,10 @@ function App() {
   }, []);
 
   const quizWeek = content?.quizWeek ?? '';
-  const quizPool = useMemo(() => content?.quizByWeek[quizWeek] ?? [], [content, quizWeek]);
+  const quizPool = useMemo(
+    () => (content ? buildQuizPool(content.quizByWeek, sortWeeksDesc(Object.keys(content.quizByWeek))) : []),
+    [content],
+  );
   const quizTrends = content?.trendsByWeek[quizWeek] ?? [];
 
   // 문제 세트가 바뀌면(새로고침으로 주차 변경 등) 진행 중이던 답을 초기화해요
@@ -88,7 +91,7 @@ function App() {
   const prevSignature = useRef('');
   /** 이번에 풀 문제 세트(풀에서 뽑아 섞은 것)와, 이미 나온 문제 번호 */
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
-  const seenNos = useRef(new Set<number>());
+  const seenNos = useRef(new Set<string>());
   const poolRef = useRef(quizPool);
   poolRef.current = quizPool;
   useEffect(() => {

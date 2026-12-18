@@ -128,6 +128,8 @@ export function normalizeQuiz(rows: Row[]): QuizQuestion[] {
   const out: QuizQuestion[] = [];
   for (const row of rows) {
     try {
+      // `노출여부`가 N이면 숨겨요. 칸이 없거나 비어 있으면 보여줘요(예전 시트·폴백 호환).
+      if (str(row['노출여부']).toUpperCase() === 'N') continue;
       const week = str(row['주차']);
       const no = toInt(row['번호']);
       const question = str(row['질문']);
@@ -143,6 +145,7 @@ export function normalizeQuiz(rows: Row[]): QuizQuestion[] {
         options: options as QuizQuestion['options'],
         answer,
         explanation: str(row['해설']),
+        registeredAt: /^\d{4}-\d{2}-\d{2}/.exec(str(row['등록일']))?.[0],
       });
     } catch {
       // 깨진 행은 조용히 건너뛰어요
