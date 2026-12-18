@@ -12,6 +12,49 @@ const COMMENTS: Record<number, string> = {
   0: '오히려 좋아요. 오늘부터 배우면 다 새로워요.',
 };
 
+/** 한 번에 푸는 문항 수. 시트에 이보다 많이 넣어 두면 도전할 때마다 섞여 나와요. */
+export const QUIZ_SET_SIZE = 5;
+
+function shuffled<T>(items: readonly T[], random: () => number): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/**
+ * 이번 주 문제 풀(pool)에서 한 세트를 뽑아요.
+ * - 아직 안 푼 문제(seen에 없는 번호)를 먼저 뽑고, 모자라면 푼 문제로 채워요.
+ * - 문제 순서와 보기 순서를 섞고, 정답 번호는 섞인 위치에 맞춰 다시 계산해요.
+ * - seen은 이 함수가 갱신해요(전부 다 풀었으면 비우고 새로 시작).
+ */
+export function pickQuizSet(pool: QuizQuestion[], seen: Set<number>, random: () => number = Math.random): QuizQuestion[] {
+  const size = Math.min(QUIZ_SET_SIZE, pool.length);
+  let fresh = pool.filter((q) => !seen.has(q.no));
+  if (fresh.length === 0) {
+    seen.clear();
+    fresh = pool;
+  }
+  const picked = shuffled(fresh, random).slice(0, size);
+  if (picked.length < size) {
+    const rest = shuffled(pool.filter((q) => !picked.includes(q)), random);
+    picked.push(...rest.slice(0, size - picked.length));
+    seen.clear(); // 한 바퀴 다 돌았어요
+  }
+  picked.forEach((q) => seen.add(q.no));
+
+  return shuffled(picked, random).map((q) => {
+    const order = shuffled([0, 1, 2, 3], random);
+    return {
+      ...q,
+      options: order.map((i) => q.options[i]) as QuizQuestion['options'],
+      answer: order.indexOf(q.answer - 1) + 1,
+    };
+  });
+}
+
 export interface QuizResult {
   score: number;
   total: number;

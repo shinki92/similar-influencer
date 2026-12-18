@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
 import { TabBar, type TabId } from './components/TabBar';
 import { loadContent } from './lib/sheet';
-import type { Content, Trend } from './lib/types';
+import { pickQuizSet } from './lib/quiz';
+import type { Content, QuizQuestion, Trend } from './lib/types';
 import { NOTIFICATION_ENABLED } from './config/notification';
 import { AlarmTab } from './screens/AlarmTab';
 import { QuizTab, type QuizStage } from './screens/QuizTab';
@@ -79,19 +80,27 @@ function App() {
   }, []);
 
   const quizWeek = content?.quizWeek ?? '';
-  const questions = content?.quizByWeek[quizWeek] ?? [];
+  const quizPool = useMemo(() => content?.quizByWeek[quizWeek] ?? [], [content, quizWeek]);
   const quizTrends = content?.trendsByWeek[quizWeek] ?? [];
 
   // 문제 세트가 바뀌면(새로고침으로 주차 변경 등) 진행 중이던 답을 초기화해요
-  const quizSignature = questions.map((q) => `${q.week}#${q.no}#${q.answer}`).join('|');
-  const prevSignature = useRef(quizSignature);
+  const quizSignature = quizPool.map((q) => `${q.week}#${q.no}#${q.answer}`).join('|');
+  const prevSignature = useRef('');
+  /** 이번에 풀 문제 세트(풀에서 뽑아 섞은 것)와, 이미 나온 문제 번호 */
+  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
+  const seenNos = useRef(new Set<number>());
+  const poolRef = useRef(quizPool);
+  poolRef.current = quizPool;
   useEffect(() => {
-    if (prevSignature.current && prevSignature.current !== quizSignature) {
+    if (prevSignature.current === quizSignature) return;
+    if (prevSignature.current) {
       setAnswers([]);
       setReviewUnlocked(false);
       setRoute((r) => ({ ...r, stage: 'intro', index: 0 }));
     }
     prevSignature.current = quizSignature;
+    seenNos.current = new Set();
+    setQuestions(pickQuizSet(poolRef.current, seenNos.current));
   }, [quizSignature]);
 
   /* ── 테스트 흐름 ── */
@@ -135,6 +144,8 @@ function App() {
   const handleRestart = useCallback(() => {
     setAnswers([]);
     setReviewUnlocked(false);
+    // 다시 풀 때는 아직 안 나온 문제 위주로 새 세트를 뽑아요
+    setQuestions(pickQuizSet(poolRef.current, seenNos.current));
     navigate(HOME, 'replace');
   }, [navigate]);
 
