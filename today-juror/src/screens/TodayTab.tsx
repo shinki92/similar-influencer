@@ -4,7 +4,7 @@ import { CrossCharts, TotalBars } from "../components/Charts";
 import { CommentList, CommentWriter } from "../components/Comments";
 import { ProfileSheet } from "../components/ProfileSheet";
 import { CountUp, DemoBadge, ErrorCard, Skeleton, Tag, useToast } from "../components/ui";
-import { COMMENT_WRITE_REQUIRES_AD } from "../config/ads";
+import { COMMENT_WRITE_REQUIRES_AD, REWARDED_ENABLED } from "../config/ads";
 import { formatKoreanDate } from "../lib/date";
 import { getMyComment, getProfile, isUnlocked, saveProfile, setUnlocked } from "../lib/local";
 import { copyText, shareText, watchRewardedAd } from "../lib/sdk";
@@ -137,6 +137,11 @@ export function TodayTab() {
 
   const onUnlock = async () => {
     if (!topic || adBusy) return;
+    if (!REWARDED_ENABLED) {
+      setUnlocked(topic.id);
+      setUnlockedState(true);
+      return;
+    }
     setAdBusy(true);
     const r = await watchRewardedAd();
     setAdBusy(false);
@@ -264,7 +269,7 @@ export function TodayTab() {
               {profile ? `${AGE_LABEL[profile.ageGroup]} ${GENDER_LABEL[profile.gender]}` : "내 또래"}의 정확한 인원·비율과 전체와의 차이를 볼 수 있어요.
             </p>
             <button className="btn btn--primary btn--block" onClick={onUnlock} disabled={adBusy}>
-              {adBusy ? "광고 불러오는 중…" : "광고 보고 내 또래 비율 + 발언 쓰기"}
+              {adBusy ? "광고 불러오는 중…" : REWARDED_ENABLED ? "광고 보고 내 또래 비율 + 발언 쓰기" : "내 또래 비율 자세히 보기"}
             </button>
           </>
         )}
