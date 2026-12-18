@@ -177,3 +177,7 @@ html, body, #root { background: var(--bg) !important; }
 .app .verdict-note { color: var(--text); }
 button:focus { outline: none; }
 button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* 넓은 화면(미리보기·태블릿)에서도 휴대폰 폭으로 */
+.app { max-width: 520px; margin: 0 auto; }
+.tabbar { max-width: 520px; margin: 0 auto; }

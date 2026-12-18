@@ -28,3 +28,6 @@ dist-ssr
 # 비밀값
 .env
 .env.production
+
+# 브라우저 미리보기 빌드
+preview

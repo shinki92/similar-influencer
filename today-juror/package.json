@@ -10,7 +10,8 @@
     "format": "prettier --write .",
     "deploy": "ait deploy",
     "build:demo": "tsc -b && vite build --mode demo && ait build",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "build:preview": "vite build --mode preview --base ./ --outDir preview"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "3.13.0",

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -18,5 +19,10 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     plugins: [aitDevtools.vite(), react()],
+    // `--mode preview`: 토스 밖(브라우저) 미리보기. TDS 래퍼만 대체한다.
+    resolve:
+      mode === "preview"
+        ? { alias: { "@toss/tds-mobile-ait": fileURLToPath(new URL("./src/preview/tdsStub.tsx", import.meta.url)) } }
+        : undefined,
   };
 });
