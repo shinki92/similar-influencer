@@ -36,18 +36,18 @@ export function HistoryTab({ goToday }: { goToday: () => void }) {
   }, [load]);
 
   if (loading) return <Skeleton />;
-  if (error) return <ErrorCard message="지난 판결을 불러오지 못했어요." onRetry={load} />;
+  if (error) return <ErrorCard message="지난 다수결을 불러오지 못했어요." onRetry={load} />;
 
   return (
     <div className="stack">
       <p className="muted small history-note">
-        매일 아침 새 재판이 올라와요 <DemoBadge show={store.isDemo} />
+        매일 아침 새 안건이 올라와요 <DemoBadge show={store.isDemo} />
       </p>
       {items.length === 0 ? (
         <div className="card center">
-          <p>아직 지난 판결이 없어요. 오늘의 재판부터 참여해 보세요.</p>
+          <p>아직 지난 다수결이 없어요. 오늘의 안건부터 참여해 보세요.</p>
           <button className="btn btn--primary" onClick={goToday}>
-            오늘의 재판 가기
+            오늘의 안건 가기
           </button>
         </div>
       ) : (
@@ -66,7 +66,7 @@ export function HistoryTab({ goToday }: { goToday: () => void }) {
                 <p className="history-item__q">{topic.question}</p>
                 <p className="history-item__top">
                   {top == null ? (
-                    <span className="muted">아직 판결 없음</span>
+                    <span className="muted">아직 투표 없음</span>
                   ) : (
                     <>
                       1위 <b>{topic.options[top]}</b> {pct[top]}%
@@ -96,13 +96,13 @@ function HistoryDetail({ topic, tally }: { topic: Topic; tally: Tally }) {
   const mine = getVotedOption(topic.id);
   return (
     <div className="history-detail">
-      {topic.verdictNote && <p className="verdict-note">판결 요약 · {topic.verdictNote}</p>}
+      {topic.verdictNote && <p className="verdict-note">한 줄 결론 · {topic.verdictNote}</p>}
       <TotalBars tally={tally} options={topic.options} mine={mine != null && mine >= 0 ? mine : null} />
       <div className="nested">
         <CrossCharts tally={tally} options={topic.options} />
       </div>
       <h4 className="card__title" style={{ marginTop: 16 }}>
-        베스트 한 줄 변론
+        베스트 한 줄 발언
       </h4>
       <CommentList comments={comments} options={topic.options} limit={3} onChanged={reload} />
     </div>

@@ -29,11 +29,11 @@ export function buildVerdictText(topic: Topic, tally: Tally, focusOption: number
       ? `${cells[0].label} ${cells[0].p}% · ${cells[cells.length - 1].label} ${cells[cells.length - 1].p}% ('${topic.options[focusOption]}' 기준)\n`
       : "";
   return [
-    `오늘의배심원 · ${formatKoreanDate(topic.courtDate, false)} 판결`,
+    `1분 토론 · ${formatKoreanDate(topic.courtDate, false)} 다수결`,
     `"${topic.question}"`,
     `전체 → ${line}`,
     cross.trimEnd(),
-    `너도 판결해봐 → 토스에서 '오늘의배심원'`,
+    `나만 그래? 1분 만에 한 표 → 토스에서 '1분 토론'`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -163,12 +163,12 @@ export function TodayTab() {
   };
 
   if (loading) return <Skeleton />;
-  if (loadError) return <ErrorCard message="오늘의 재판을 불러오지 못했어요." onRetry={load} />;
+  if (loadError) return <ErrorCard message="오늘의 안건을 불러오지 못했어요." onRetry={load} />;
   if (!topic)
     return (
       <div className="card center">
-        <p>오늘의 재판을 준비하고 있어요.</p>
-        <p className="muted small">매일 아침 새 재판이 올라와요.</p>
+        <p>오늘의 안건을 준비하고 있어요.</p>
+        <p className="muted small">매일 아침 새 안건이 올라와요.</p>
       </div>
     );
 
@@ -177,11 +177,11 @@ export function TodayTab() {
     <div className="topic-head">
       <span className="muted small">{formatKoreanDate(topic.courtDate)}</span>
       <Tag>{topic.category}</Tag>
-      {topic.isRecentFallback && <Tag>최근 재판</Tag>}
+      {topic.isRecentFallback && <Tag>최근 안건</Tag>}
       <span className="topic-head__count small">
         {n < SMALL_SAMPLE && myOption == null ? (
           <>
-            <b className="first-chip">첫 판결러</b> 지금 {n}명 참여
+            <b className="first-chip">첫 발언자</b> 지금 {n}명 참여
           </>
         ) : (
           <>
@@ -210,7 +210,7 @@ export function TodayTab() {
             ))}
           </div>
           <p className="muted small center" style={{ marginTop: 12 }}>
-            누르면 바로 판결돼요 · 결과는 투표 후에 공개
+            누르면 바로 한 표 · 결과는 투표 후에 공개
           </p>
         </div>
         <ProfileSheet open={pendingOption != null} onDone={onProfileDone} />
@@ -233,7 +233,7 @@ export function TodayTab() {
         {hasMine && (
           <p className="verdict-line">
             내 선택 <b>{topic.options[myOption]}</b>
-            {majority != null && n > 0 && <span className={`pill ${majority ? "pill--major" : "pill--minor"}`}>{majority ? "당신은 다수파예요" : "당신은 소수파예요"}</span>}
+            {majority != null && n > 0 && <span className={`pill ${majority ? "pill--major" : "pill--minor"}`}>{majority ? "내 말이 맞지? 다수결 승리!" : "나만 그래? 소수 의견이에요"}</span>}
           </p>
         )}
         {tally && !tallyError ? (
@@ -243,7 +243,7 @@ export function TodayTab() {
         )}
         <div className="row-btns">
           <button className="btn btn--weak" onClick={onCopy} disabled={!tally}>
-            판결 카드 복사
+            결과 카드 복사
           </button>
           <button className="btn btn--primary" onClick={onShare} disabled={!tally}>
             공유하기
@@ -264,16 +264,16 @@ export function TodayTab() {
               {profile ? `${AGE_LABEL[profile.ageGroup]} ${GENDER_LABEL[profile.gender]}` : "내 또래"}의 정확한 인원·비율과 전체와의 차이를 볼 수 있어요.
             </p>
             <button className="btn btn--primary btn--block" onClick={onUnlock} disabled={adBusy}>
-              {adBusy ? "광고 불러오는 중…" : "광고 보고 내 또래 비율 + 변론 쓰기"}
+              {adBusy ? "광고 불러오는 중…" : "광고 보고 내 또래 비율 + 발언 쓰기"}
             </button>
           </>
         )}
       </div>
 
       <div className="card">
-        <h3 className="card__title">한 줄 변론</h3>
+        <h3 className="card__title">한 줄 발언</h3>
         {myCommentBody ? (
-          <p className="muted small">이 재판에 한 마디를 남겼어요.</p>
+          <p className="muted small">이 안건에 한 마디를 남겼어요.</p>
         ) : canWrite ? (
           <CommentWriter
             onSubmit={async (body) => {
@@ -286,7 +286,7 @@ export function TodayTab() {
             }}
           />
         ) : (
-          <p className="muted small">변론 남기기는 위 '광고 보고 더 보기'로 열려요. 목록은 누구나 볼 수 있어요.</p>
+          <p className="muted small">발언 남기기는 위 광고 버튼으로 열려요. 목록은 누구나 볼 수 있어요.</p>
         )}
         <CommentList comments={comments} options={topic.options} limit={5} onChanged={() => void refreshComments(topic)} />
       </div>
@@ -317,7 +317,7 @@ function PeerDetail({ tally, topic, profile, myOption }: { tally: Tally; topic: 
         <b>{label}</b> {n}명 중 <b>{cell[myOption]}명</b>({cellPct[myOption] == null ? "—" : `${cellPct[myOption]}%`})이 '{topic.options[myOption]}'{objectParticle(topic.options[myOption])} 골랐어요.
       </p>
       {n === 0 ? (
-        <p className="muted small">아직 내 또래 판결이 없어요.</p>
+        <p className="muted small">아직 내 또래 투표가 없어요.</p>
       ) : (
         <p className="peer__diff">
           내 또래 vs 전체 <b className={diff >= 0 ? "up" : "down"}>{diff >= 0 ? `+${diff}` : diff}%p</b>

@@ -9,8 +9,8 @@ import { TodayTab } from "./screens/TodayTab";
 type TabKey = "today" | "history" | "alarm";
 
 const TABS: { key: TabKey; label: string; icon: string }[] = [
-  { key: "today", label: "오늘의 재판", icon: "⚖️" },
-  { key: "history", label: "지난 판결", icon: "📜" },
+  { key: "today", label: "오늘의 안건", icon: "⚖️" },
+  { key: "history", label: "지난 다수결", icon: "📜" },
   { key: "alarm", label: "아침 알림", icon: "⏰" },
 ];
 
@@ -32,8 +32,8 @@ function App() {
     <ToastProvider>
       <div className="app">
         <header className="app-head">
-          <p className="app-head__title">오늘의배심원</p>
-          <p className="app-head__sub">세대·성별이 갈리는 매일 1건 현실 판결</p>
+          <p className="app-head__title">1분 토론</p>
+          <p className="app-head__sub">나만 그래?</p>
         </header>
         <main className="app-main">
           {!ready ? null : tab === "today" ? (

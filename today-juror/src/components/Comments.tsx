@@ -37,7 +37,7 @@ export function CommentList({
     }
   };
 
-  if (!list.length) return <p className="muted small">아직 변론이 없어요. 첫 한 마디를 남겨 보세요.</p>;
+  if (!list.length) return <p className="muted small">아직 발언이 없어요. 첫 한 마디를 남겨 보세요.</p>;
   return (
     <ul className="comments">
       {list.map((c) => (
@@ -83,9 +83,9 @@ export function CommentWriter({
     setError(null);
     try {
       const res = await onSubmit(r.body);
-      if (res === "already") toast("이 재판에는 이미 한 마디를 남겼어요");
+      if (res === "already") toast("이 안건에는 이미 한 마디를 남겼어요");
       else {
-        toast("변론을 남겼어요");
+        toast("발언을 남겼어요");
         setText("");
       }
     } catch {
@@ -98,7 +98,7 @@ export function CommentWriter({
   return (
     <div className="writer">
       <label htmlFor="comment-input" className="sr-only">
-        한 줄 변론
+        한 줄 발언
       </label>
       <textarea
         id="comment-input"

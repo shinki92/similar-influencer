@@ -43,7 +43,7 @@ export function AlarmTab() {
         <div className="alarm__icon" aria-hidden>
           ⏰
         </div>
-        <h1 className="question">매일 아침 8시, 오늘의 재판이 올라오면 알려드려요.</h1>
+        <h1 className="question">매일 아침 8시, 오늘의 안건이 올라오면 알려드려요.</h1>
         <p className="context">투표 알림만 보내요. 광고나 이벤트 문자는 보내지 않아요.</p>
         {agreed && <p className="pill pill--major">알림 신청 완료 · 매일 아침 8시</p>}
         {!supported && <p className="muted small">토스 앱을 최신 버전으로 업데이트하면 알림을 받을 수 있어요</p>}
