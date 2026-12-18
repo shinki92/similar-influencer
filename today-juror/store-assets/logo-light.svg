@@ -1,0 +1,10 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <rect width="600" height="600" fill="#3182F6"/>
+  <!-- 말풍선 -->
+  <path d="M150 170 h300 a60 60 0 0 1 60 60 v140 a60 60 0 0 1 -60 60 h-150 l-70 62 l8 -62 h-88 a60 60 0 0 1 -60 -60 v-140 a60 60 0 0 1 60 -60 z" fill="#FFFFFF"/>
+  <text x="300" y="352" text-anchor="middle" font-family="Pretendard, sans-serif" font-weight="900" font-size="150" fill="#3182F6" letter-spacing="-6">1분</text>
+  <!-- 물음표 배지 -->
+  <circle cx="478" cy="168" r="66" fill="#FFC342"/>
+  <text x="478" y="206" text-anchor="middle" font-family="Pretendard, sans-serif" font-weight="900" font-size="104" fill="#191F28">?</text>
+</svg>
