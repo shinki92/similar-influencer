@@ -13,19 +13,13 @@ import { percents, SMALL_SAMPLE, sum, topOption } from "../lib/tally";
 import { AGE_LABEL, GENDER_LABEL, type Comment, type Profile, type Tally, type Topic } from "../lib/types";
 
 /**
- * 공유 문구: 짧게(질문 + 내 선택 + 다수/소수) + 미니앱 링크.
- * 결과 비율은 일부러 넣지 않는다 — 받은 사람이 직접 들어와서 투표해야 보이게.
+ * 공유 문구: 질문 + 미니앱 링크만. 내 선택·다수/소수·비율 등 결과는 일절 넣지 않는다.
  */
-export function buildShareText(topic: Topic, tally: Tally, myOption: number | null, link: string | null): string {
-  const pct = percents(tally.total);
-  const lines = [`[1분 토론] ${topic.question}`];
-  if (myOption != null && myOption >= 0) {
-    const top = Math.max(...pct.map((p) => p ?? 0));
-    const major = (pct[myOption] ?? 0) >= top;
-    lines.push(`나는 '${topic.options[myOption]}' → ${major ? "다수결 승리!" : "나만 그래?"}`);
-  }
-  lines.push(link ? `너는? 1분이면 돼 👉 ${link}` : `너는? 토스에서 '1분 토론' 검색`);
-  return lines.join("\n");
+export function buildShareText(topic: Topic, link: string | null): string {
+  return [
+    `[1분 토론] ${topic.question}`,
+    link ? `너는? 1분이면 돼 👉 ${link}` : `너는? 토스에서 '1분 토론' 검색`,
+  ].join("\n");
 }
 
 export function TodayTab() {
@@ -145,13 +139,13 @@ export function TodayTab() {
 
   const onCopy = async () => {
     if (!topic || !tally) return;
-    const ok = await copyText(buildShareText(topic, tally, myOption, await getShareLink()));
+    const ok = await copyText(buildShareText(topic, await getShareLink()));
     toast(ok ? "복사했어요" : "복사하지 못했어요");
   };
 
   const onShare = async () => {
     if (!topic || !tally) return;
-    const r = await shareText(buildShareText(topic, tally, myOption, await getShareLink()));
+    const r = await shareText(buildShareText(topic, await getShareLink()));
     if (r === "copied") toast("복사했어요");
     if (r === "failed") toast("공유하지 못했어요");
   };
