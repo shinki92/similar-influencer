@@ -1,5 +1,5 @@
 // 앱인토스 SDK 호출은 모두 여기서 감싼다. 토스 앱 밖(브라우저)·구버전에서도 에러 없이 폴백한다.
-import { Ads, Notification, setClipboardText, share } from "@apps-in-toss/web-framework";
+import { Ads, getTossShareLink, Notification, setClipboardText, share } from "@apps-in-toss/web-framework";
 import { AD_GROUP_ID } from "../config/ads";
 import { NOTIFICATION_TEMPLATE_CODE } from "../config/notification";
 
@@ -45,6 +45,23 @@ export async function copyText(text: string): Promise<boolean> {
   } catch {
     return webCopy(text);
   }
+}
+
+/** 미니앱으로 바로 들어오는 토스 공유 링크(intoss://앱이름). 토스 밖·실패 시 null. 한 번 만들면 재사용. */
+const APP_DEEP_LINK = "intoss://one-minute-debate";
+let shareLinkCache: string | null = null;
+export async function getShareLink(): Promise<string | null> {
+  if (shareLinkCache) return shareLinkCache;
+  try {
+    const link = await Promise.race([
+      getTossShareLink(APP_DEEP_LINK),
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 3000)),
+    ]);
+    if (typeof link === "string" && link.startsWith("http")) shareLinkCache = link;
+  } catch {
+    /* 토스 밖 또는 구버전 */
+  }
+  return shareLinkCache;
 }
 
 /** 공유 시트. 미지원/실패면 복사로 폴백. 반환: 'shared' | 'copied' | 'failed' */

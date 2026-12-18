@@ -7,36 +7,25 @@ import { CountUp, DemoBadge, ErrorCard, Skeleton, Tag, useToast } from "../compo
 import { COMMENT_WRITE_REQUIRES_AD, REWARDED_ENABLED } from "../config/ads";
 import { formatKoreanDate } from "../lib/date";
 import { getMyComment, getProfile, isUnlocked, saveProfile, setUnlocked } from "../lib/local";
-import { copyText, shareText, watchRewardedAd } from "../lib/sdk";
+import { copyText, getShareLink, shareText, watchRewardedAd } from "../lib/sdk";
 import { store } from "../lib/store";
 import { percents, SMALL_SAMPLE, sum, topOption } from "../lib/tally";
-import { AGE_GROUPS, AGE_LABEL, GENDERS, GENDER_LABEL, type Comment, type Profile, type Tally, type Topic } from "../lib/types";
+import { AGE_LABEL, GENDER_LABEL, type Comment, type Profile, type Tally, type Topic } from "../lib/types";
 
-export function buildVerdictText(topic: Topic, tally: Tally, focusOption: number): string {
+/**
+ * 공유 문구: 짧게(질문 + 내 선택 + 다수/소수) + 미니앱 링크.
+ * 결과 비율은 일부러 넣지 않는다 — 받은 사람이 직접 들어와서 투표해야 보이게.
+ */
+export function buildShareText(topic: Topic, tally: Tally, myOption: number | null, link: string | null): string {
   const pct = percents(tally.total);
-  const line = topic.options.map((o, i) => `${o} ${pct[i] ?? 0}%`).join(" / ");
-  // 표본 적음(10명 미만) 셀은 제외하고, 이 선택지 비율이 가장 높은/낮은 셀
-  const cells: { label: string; p: number }[] = [];
-  for (const a of AGE_GROUPS)
-    for (const g of GENDERS) {
-      const c = tally.cell[a][g];
-      if (sum(c) < SMALL_SAMPLE) continue;
-      cells.push({ label: `${AGE_LABEL[a]} ${GENDER_LABEL[g]}`, p: percents(c)[focusOption] ?? 0 });
-    }
-  cells.sort((x, y) => y.p - x.p);
-  const cross =
-    cells.length >= 2
-      ? `${cells[0].label} ${cells[0].p}% · ${cells[cells.length - 1].label} ${cells[cells.length - 1].p}% ('${topic.options[focusOption]}' 기준)\n`
-      : "";
-  return [
-    `1분 토론 · ${formatKoreanDate(topic.courtDate, false)} 다수결`,
-    `"${topic.question}"`,
-    `전체 → ${line}`,
-    cross.trimEnd(),
-    `나만 그래? 1분 만에 한 표 → 토스에서 '1분 토론'`,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const lines = [`[1분 토론] ${topic.question}`];
+  if (myOption != null && myOption >= 0) {
+    const top = Math.max(...pct.map((p) => p ?? 0));
+    const major = (pct[myOption] ?? 0) >= top;
+    lines.push(`나는 '${topic.options[myOption]}' → ${major ? "다수결 승리!" : "나만 그래?"}`);
+  }
+  lines.push(link ? `너는? 1분이면 돼 👉 ${link}` : `너는? 토스에서 '1분 토론' 검색`);
+  return lines.join("\n");
 }
 
 export function TodayTab() {
@@ -156,13 +145,13 @@ export function TodayTab() {
 
   const onCopy = async () => {
     if (!topic || !tally) return;
-    const ok = await copyText(buildVerdictText(topic, tally, Math.max(0, myOption ?? topOption(tally.total))));
+    const ok = await copyText(buildShareText(topic, tally, myOption, await getShareLink()));
     toast(ok ? "복사했어요" : "복사하지 못했어요");
   };
 
   const onShare = async () => {
     if (!topic || !tally) return;
-    const r = await shareText(buildVerdictText(topic, tally, Math.max(0, myOption ?? topOption(tally.total))));
+    const r = await shareText(buildShareText(topic, tally, myOption, await getShareLink()));
     if (r === "copied") toast("복사했어요");
     if (r === "failed") toast("공유하지 못했어요");
   };
@@ -248,7 +237,7 @@ export function TodayTab() {
         )}
         <div className="row-btns">
           <button className="btn btn--weak" onClick={onCopy} disabled={!tally}>
-            결과 카드 복사
+            링크 복사
           </button>
           <button className="btn btn--primary" onClick={onShare} disabled={!tally}>
             공유하기
