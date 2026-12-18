@@ -54,7 +54,8 @@ create policy "topics_read" on public.topics for select to anon
 
 -- 투표: insert 만 허용(원본 조회 불가). 마감된 재판에는 투표 불가
 create policy "votes_insert" on public.votes for insert to anon
-  with check (exists (select 1 from public.topics t where t.id = topic_id and t.status = 'open'));
+  with check (exists (select 1 from public.topics t where t.id = topic_id and t.status = 'open'
+                      and t.court_date = (now() at time zone 'Asia/Seoul')::date));
 
 -- 변론: insert 만 직접 허용, 조회는 device_id 를 뺀 뷰로
 create policy "comments_insert" on public.comments for insert to anon with check (true);
