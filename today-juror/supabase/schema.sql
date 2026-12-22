@@ -12,7 +12,9 @@ create table if not exists public.topics (
   context      text,
   options      jsonb not null,                     -- ["선택지1","선택지2","선택지3"]
   status       text not null default 'open' check (status in ('open','closed')),
-  verdict_note text,                               -- 실제 집계를 본 뒤 운영자가 작성
+  verdict_note text,
+                                                   -- 실제 집계를 본 뒤 운영자가 작성
+  editor_opinions jsonb not null default '[]'::jsonb, -- [{option, body}] 에디터 의견(투표 수 미포함)
   created_at   timestamptz not null default now()
 );
 

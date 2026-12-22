@@ -10,7 +10,7 @@ import { getMyComment, getProfile, isUnlocked, saveProfile, setUnlocked } from "
 import { copyText, getShareLink, shareText, watchRewardedAd } from "../lib/sdk";
 import { store } from "../lib/store";
 import { percents, SMALL_SAMPLE, sum, topOption } from "../lib/tally";
-import { AGE_LABEL, GENDER_LABEL, type Comment, type Profile, type Tally, type Topic } from "../lib/types";
+import { AGE_LABEL, GENDER_LABEL, type Comment, type EditorOpinion, type Profile, type Tally, type Topic } from "../lib/types";
 
 /**
  * 공유 문구: 질문 + 미니앱 링크만. 내 선택·다수/소수·비율 등 결과는 일절 넣지 않는다.
@@ -29,6 +29,7 @@ export function TodayTab() {
   const [tallyError, setTallyError] = useState(false);
   const [myOption, setMyOption] = useState<number | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
+  const [editorOps, setEditorOps] = useState<EditorOpinion[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [pendingOption, setPendingOption] = useState<number | null>(null);
@@ -47,6 +48,7 @@ export function TodayTab() {
   }, []);
 
   const refreshComments = useCallback(async (t: Topic) => {
+    void store.getEditorOpinions(t).then(setEditorOps);
     try {
       setComments(await store.listComments(t.id));
     } catch {
@@ -257,6 +259,24 @@ export function TodayTab() {
           </>
         )}
       </div>
+
+      {editorOps.length > 0 && (
+        <div className="card">
+          <h3 className="card__title">이런 의견도 있어요</h3>
+          <ul className="editor-list">
+            {editorOps.map((e, i) => (
+              <li key={i} className="editor-item">
+                <div className="editor-item__head">
+                  <span className="tag">에디터</span>
+                  {e.option != null && topic.options[e.option] && <span className="muted small">'{topic.options[e.option]}' 편</span>}
+                </div>
+                <p className="editor-item__body">{e.body}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">에디터 의견은 토론을 돕기 위한 예시예요. 투표 수에는 들어가지 않아요.</p>
+        </div>
+      )}
 
       <div className="card">
         <h3 className="card__title">한 줄 발언</h3>

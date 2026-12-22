@@ -23,6 +23,9 @@ export type Topic = {
   isRecentFallback?: boolean;
 };
 
+/** 에디터 의견: 토론을 돕기 위해 운영자가 넣는 상반된 의견. 투표 수에 포함되지 않는다. */
+export type EditorOpinion = { option: number | null; body: string };
+
 /** 선택지별 인원 배열(index = option_index) */
 export type Counts = number[];
 

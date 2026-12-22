@@ -7,7 +7,7 @@ import { seedTallyRows } from "./demoSeed";
 import { getDeviceId, getMyComment, getVotedOption, readJSON, setMyComment, setVotedOption, writeJSON } from "./local";
 import { supabase } from "./supabase";
 import { buildTally } from "./tally";
-import type { AgeGroup, Comment, Gender, Tally, TallyRow, Topic } from "./types";
+import type { AgeGroup, Comment, EditorOpinion, Gender, Tally, TallyRow, Topic } from "./types";
 
 export type VoteInput = { topicId: string; optionIndex: number; ageGroup: AgeGroup; gender: Gender };
 export type VoteResult = "ok" | "already" | "queued";
@@ -21,6 +21,8 @@ export interface Store {
   submitVote(v: VoteInput): Promise<VoteResult>;
   getMyVote(topicId: string): Promise<number | null>;
   listComments(topicId: string): Promise<Comment[]>;
+  /** 에디터 의견. 컬럼이 없거나 실패하면 빈 배열 */
+  getEditorOpinions(topic: Topic): Promise<EditorOpinion[]>;
   submitComment(c: { topicId: string; body: string; optionIndex: number | null; ageGroup: AgeGroup; gender: Gender }): Promise<"ok" | "already">;
   likeComment(id: string): Promise<void>;
 }
@@ -48,7 +50,25 @@ function demoTopics(): Topic[] {
   }));
 }
 
+const DEMO_EDITOR: Record<string, EditorOpinion[]> = {
+  "hoesik-2cha": [
+    { option: 0, body: "2차는 업무가 아니라 관계의 연장이다. 한 번 가면 다음 주 회의가 부드러워진다." },
+    { option: 1, body: "금요일 밤 10시 이후는 내 시간이다. 안 간다고 평가가 바뀌는 회사라면 그게 문제다." },
+  ],
+};
+
+const parseEditor = (v: unknown): EditorOpinion[] =>
+  Array.isArray(v)
+    ? v
+        .filter((x): x is { option?: unknown; body: string } => !!x && typeof (x as { body?: unknown }).body === "string")
+        .map((x) => ({ option: typeof x.option === "number" ? x.option : null, body: x.body }))
+        .slice(0, 4)
+    : [];
+
 export const demoStore: Store = {
+  async getEditorOpinions(topic) {
+    return DEMO_EDITOR[topic.slug] ?? [];
+  },
   isDemo: true,
   async getTodayTopic() {
     return demoTopics().find((t) => t.status === "open") ?? null;
@@ -178,6 +198,15 @@ export async function flushPendingVotes(): Promise<void> {
 }
 
 export const remoteStore: Store = {
+  async getEditorOpinions(topic) {
+    try {
+      const { data, error } = await supabase!.from("topics").select("editor_opinions").eq("id", Number(topic.id)).maybeSingle();
+      if (error || !data) return [];
+      return parseEditor((data as { editor_opinions?: unknown }).editor_opinions);
+    } catch {
+      return [];
+    }
+  },
   isDemo: false,
   async getTodayTopic() {
     const today = kstToday();

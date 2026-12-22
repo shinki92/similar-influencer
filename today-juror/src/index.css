@@ -181,3 +181,9 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* 넓은 화면(미리보기·태블릿)에서도 휴대폰 폭으로 */
 .app { max-width: 520px; margin: 0 auto; }
 .tabbar { max-width: 520px; margin: 0 auto; }
+
+/* 에디터 의견 */
+.editor-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 10px; }
+.editor-item { background: var(--soft); border-radius: 12px; padding: 12px 14px; }
+.editor-item__head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.editor-item__body { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text); }
