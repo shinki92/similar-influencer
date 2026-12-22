@@ -546,3 +546,39 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* 결과 화면: 틀린 문제 미리보기 */
+.wrong-card {
+  background: var(--c-surface, #fff);
+  border: 1px solid #e5e8eb;
+  border-radius: 20px;
+  padding: 20px;
+}
+.wrong-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #191f28;
+}
+.wrong-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.wrong-q {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333d4b;
+  line-height: 1.45;
+}
+.wrong-a {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #6b7684;
+}
+.blurred {
+  filter: blur(6px);
+  user-select: none;
+  pointer-events: none;
+}

@@ -87,7 +87,7 @@ function Intro({ week, questions, onStart, onOpenTrend }: Props) {
         <h2 className="title-sm" style={{ fontSize: 17 }}>
           다 풀면 '트렌드 나이'를 알려드려요
         </h2>
-        <p className="desc">이번 주 유행어·챌린지 뜻과 카톡 예문도 함께 볼 수 있어요.</p>
+        <p className="desc">틀린 문제는 정답과 유래 해설까지 확인할 수 있어요.</p>
         <button type="button" className="link-btn" onClick={() => onOpenTrend(null)}>
           이번 주 트렌드 먼저 보기 ›
         </button>
@@ -142,6 +142,7 @@ function Result({ questions, answers, latestTrends, reviewUnlocked, onRestart, o
   const { openToast } = useToast();
   const result = useMemo(() => gradeQuiz(questions, answers), [questions, answers]);
   const keywords = useMemo(() => pickWeekKeywords(latestTrends), [latestTrends]);
+  const wrong = useMemo(() => questions.filter((q, i) => answers[i] !== q.answer), [questions, answers]);
   const text = useMemo(() => buildShareText(result, keywords), [result, keywords]);
 
   const unlock = useCallback(() => onUnlockReview(), [onUnlockReview]);
@@ -194,11 +195,58 @@ function Result({ questions, answers, latestTrends, reviewUnlocked, onRestart, o
         )}
       </section>
 
+      {/* 틀린 문제 미리보기: 질문은 보이고 정답만 가려서, 해설을 열어 볼 이유를 만들어요 */}
+      <section className="wrong-card mt-16" aria-label="틀린 문제">
+        <p className="wrong-title">
+          {wrong.length > 0 ? `❌ 틀린 문제 ${wrong.length}개` : '🎉 5문제 다 맞혔어요'}
+        </p>
+        {wrong.length > 0 ? (
+          <ul className="wrong-list">
+            {wrong.slice(0, 3).map((q) => (
+              <li key={`${q.week}#${q.no}`}>
+                <p className="wrong-q">Q. {q.question}</p>
+                <p className="wrong-a">
+                  정답:{' '}
+                  {reviewUnlocked ? (
+                    q.options[q.answer - 1]
+                  ) : (
+                    <span className="blurred" aria-label="가려진 정답">
+                      {'정답이 여기 있어요'.slice(0, Math.max(4, Math.min(9, q.options[q.answer - 1].length)))}
+                    </span>
+                  )}
+                </p>
+              </li>
+            ))}
+            {wrong.length > 3 && <li className="hint">외 {wrong.length - 3}문제</li>}
+          </ul>
+        ) : (
+          <p className="desc">각 유행어가 어디서 나왔는지 유래까지 알아 두면 단톡방에서 써먹기 좋아요.</p>
+        )}
+        <div className="mt-12">
+          {reviewUnlocked ? (
+            <Button display="block" size="large" onClick={onOpenReview}>
+              {wrong.length > 0 ? '틀린 문제 해설 보기' : '유래·해설 보기'}
+            </Button>
+          ) : (
+            <>
+              <Button display="block" size="large" loading={gate.pending} onClick={gate.request}>
+                {wrong.length > 0 ? `틀린 ${wrong.length}문제 정답 확인하기` : '유래·해설 보기'}
+              </Button>
+              {!gate.adFree && (
+                <p className="hint mt-8" style={{ textAlign: 'center' }}>
+                  짧은 광고 1편을 보면 바로 열려요
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+
       <div className="btn-pair mt-16">
         <Button display="block" size="large" variant="weak" onClick={handleCopy}>
           결과 복사하기
         </Button>
-        <Button display="block" size="large" onClick={handleShare}>
+        <Button display="block" size="large" variant="weak" onClick={handleShare}>
           공유하기
         </Button>
       </div>
@@ -206,25 +254,6 @@ function Result({ questions, answers, latestTrends, reviewUnlocked, onRestart, o
         <Button display="block" size="large" variant="weak" loading={saving} onClick={handleSaveImage}>
           결과 이미지 저장
         </Button>
-      </div>
-
-      <div className="mt-12">
-        {reviewUnlocked ? (
-          <Button display="block" size="large" variant="weak" color="dark" onClick={onOpenReview}>
-            오답·해설 보기
-          </Button>
-        ) : (
-          <>
-            <Button display="block" size="large" variant="weak" color="dark" loading={gate.pending} onClick={gate.request}>
-              {gate.adFree ? '오답·해설 보기' : '광고 보고 오답·해설 보기'}
-            </Button>
-            {!gate.adFree && (
-              <p className="hint mt-8" style={{ textAlign: 'center' }}>
-                짧은 광고를 끝까지 보면 5문항 해설이 열려요.
-              </p>
-            )}
-          </>
-        )}
       </div>
 
       <div style={{ textAlign: 'center' }}>
