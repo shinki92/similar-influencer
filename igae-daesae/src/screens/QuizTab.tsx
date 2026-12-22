@@ -97,15 +97,12 @@ function Intro({ week, questions, onStart, onOpenTrend }: Props) {
 }
 
 /* ───────── 2. 문제 ───────── */
-function Question({ questions, index, answers, onAnswer, onBack }: Props) {
+function Question({ questions, index, answers, onAnswer }: Props) {
   const q = questions[index];
   const total = questions.length;
   return (
     <main className="screen">
       <div className="quiz-top">
-        <button type="button" className="text-btn" onClick={onBack} aria-label={index === 0 ? '테스트 처음으로' : '이전 문제로'}>
-          ‹ 이전
-        </button>
         <span className="quiz-count" aria-label={`${total}문제 중 ${index + 1}번째`}>
           {index + 1}/{total}
         </span>
@@ -130,7 +127,7 @@ function Question({ questions, index, answers, onAnswer, onBack }: Props) {
           </button>
         ))}
       </div>
-      <p className="hint mt-16">보기를 고르면 바로 다음 문제로 넘어가요. '이전'으로 돌아가 고칠 수 있어요.</p>
+      <p className="hint mt-16">보기를 고르면 바로 다음 문제로 넘어가요. 위쪽 뒤로가기로 이전 문제를 고칠 수 있어요.</p>
     </main>
   );
 }
@@ -240,14 +237,9 @@ function Result({ questions, answers, latestTrends, reviewUnlocked, onRestart, o
 }
 
 /* ───────── 4. 오답 해설 ───────── */
-function Review({ questions, answers, trends, onBack, onOpenTrend, onGoAlarm }: Props) {
+function Review({ questions, answers, trends, onOpenTrend, onGoAlarm }: Props) {
   return (
     <main className="screen">
-      <div className="quiz-top">
-        <button type="button" className="text-btn" onClick={onBack} aria-label="결과 화면으로">
-          ‹ 결과
-        </button>
-      </div>
       <header style={{ paddingBottom: 16 }}>
         <h1 className="title">오답·해설</h1>
         <p className="desc">틀린 문제만 봐도 이번 주 대화는 따라갈 수 있어요.</p>

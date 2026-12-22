@@ -159,7 +159,7 @@
 .quiz-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   min-height: 44px;
   margin-bottom: 8px;
 }
