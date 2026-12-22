@@ -74,7 +74,7 @@ export function drawResultImage(result: QuizResult, keywords: string[]): HTMLCan
   // 나이 (가장 크게)
   ctx.fillStyle = BLUE;
   ctx.font = `800 260px ${family}`;
-  ctx.fillText(`${result.trendAge}세`, W / 2, cy + 450);
+  ctx.fillText(`${result.trendAge}대`, W / 2, cy + 450);
 
   // 점수 알약
   const scoreText = `${result.total}문제 중 ${result.score}개 정답`;

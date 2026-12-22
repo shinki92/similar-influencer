@@ -1,7 +1,7 @@
 import type { QuizQuestion, Trend } from './types';
 
-/** 점수(5점 만점) → 트렌드 나이 */
-const TREND_AGE: Record<number, number> = { 5: 19, 4: 21, 3: 26, 2: 33, 1: 41, 0: 55 };
+/** 점수(5점 만점) → 트렌드 나이(연령대). 표시는 `${trendAge}대` */
+const TREND_AGE: Record<number, number> = { 5: 10, 4: 20, 3: 30, 2: 40, 1: 50, 0: 60 };
 
 const COMMENTS: Record<number, string> = {
   5: '완벽해요. 이번 주 밈은 이미 다 꿰고 있네요.',
@@ -82,6 +82,7 @@ export interface QuizResult {
   total: number;
   /** 5점 만점으로 환산한 점수(문항 수가 5가 아닐 때 대비) */
   scoreOutOf5: number;
+  /** 연령대 숫자(10, 20, … 60). 화면에는 `${trendAge}대`로 보여줘요. */
   trendAge: number;
   comment: string;
 }
@@ -101,7 +102,7 @@ export function pickWeekKeywords(trends: Trend[], max = 3): string[] {
 export function buildShareText(result: QuizResult, keywords: string[]): string {
   const lines = [
     '젊으니테스트 · 이번 주 유행어 5문항',
-    `내 점수 ${result.score}/${result.total} · 트렌드 나이 ${result.trendAge}세 🔥`,
+    `내 점수 ${result.score}/${result.total} · 트렌드 나이 ${result.trendAge}대 🔥`,
   ];
   if (keywords.length > 0) lines.push(`이번 주 키워드: ${keywords.join(', ')}`);
   lines.push("너도 풀어봐 → 토스에서 '젊으니테스트'");

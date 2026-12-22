@@ -180,7 +180,7 @@ function Result({ questions, answers, latestTrends, reviewUnlocked, onRestart, o
 
       <section className="result-card" aria-label="테스트 결과">
         <p className="result-label">트렌드 나이</p>
-        <p className="result-age">{result.trendAge}세</p>
+        <p className="result-age">{result.trendAge}대</p>
         <p className="result-score">
           {result.total}문제 중 {result.score}개 정답 🔥
         </p>
