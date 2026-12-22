@@ -84,7 +84,13 @@ function App() {
     () => (content ? buildQuizPool(content.quizByWeek, sortWeeksDesc(Object.keys(content.quizByWeek))) : []),
     [content],
   );
-  const quizTrends = content?.trendsByWeek[quizWeek] ?? [];
+  // 문제 풀이 최근 여러 주차에 걸쳐 있어서, 관련 트렌드도 최근 3개 주차에서 찾아요
+  const quizTrends = useMemo(
+    () => (content ? content.weeks.slice(0, 3).flatMap((w) => content.trendsByWeek[w] ?? []) : []),
+    [content],
+  );
+  // 결과·공유 키워드는 이번 주 트렌드(시트 순서 그대로)에서 골라요
+  const latestTrends = content?.trendsByWeek[content.currentWeek] ?? [];
 
   // 문제 세트가 바뀌면(새로고침으로 주차 변경 등) 진행 중이던 답을 초기화해요
   const quizSignature = quizPool.map((q) => `${q.week}#${q.no}#${q.answer}`).join('|');
@@ -187,6 +193,7 @@ function App() {
           week={quizWeek}
           questions={questions}
           trends={quizTrends}
+          latestTrends={latestTrends}
           stage={route.stage}
           index={route.index}
           answers={answers}

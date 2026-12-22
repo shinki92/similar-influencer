@@ -68,14 +68,23 @@ export async function openExternalLink(url: string): Promise<OpenLinkResult> {
 export type ShareResult = 'shared' | 'copied' | 'failed';
 
 /** 앱인토스 공유 시트로 결과를 공유해요. 지원되지 않으면 결과 복사로 대체해요. */
-export async function shareText(text: string): Promise<ShareResult> {
+export async function shareText(text: string, ogImageUrl?: string): Promise<ShareResult> {
   let message = text;
-  try {
-    // 토스에서 바로 이 미니앱을 여는 공유 링크
-    const link = await Share.createLink({ path: 'intoss://igae-daesae' });
-    if (link) message = `${text}\n${link}`;
-  } catch {
-    // 링크를 못 만들면 텍스트만 공유
+  // 토스에서 바로 이 미니앱을 여는 공유 링크.
+  // 미리보기 이미지(ogImageUrl)를 붙여 보고, 실패하면 이미지 없이 다시 만들어요.
+  const attempts = ogImageUrl
+    ? [{ path: 'intoss://igae-daesae', ogImageUrl }, { path: 'intoss://igae-daesae' }]
+    : [{ path: 'intoss://igae-daesae' }];
+  for (const params of attempts) {
+    try {
+      const link = await Share.createLink(params);
+      if (link) {
+        message = `${text}\n${link}`;
+        break;
+      }
+    } catch {
+      // 다음 방법으로
+    }
   }
   try {
     await Share.sendMessage({ message });

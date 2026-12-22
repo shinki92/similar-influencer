@@ -93,12 +93,9 @@ export function gradeQuiz(questions: QuizQuestion[], answers: (number | null)[])
   return { score, total, scoreOutOf5, trendAge: TREND_AGE[scoreOutOf5], comment: COMMENTS[scoreOutOf5] };
 }
 
-/** 결과 카드에 넣을 이번 주 키워드 1~2개 (가능하면 구분이 다른 것으로) */
-export function pickWeekKeywords(trends: Trend[]): string[] {
-  if (trends.length === 0) return [];
-  const first = trends[0];
-  const second = trends.find((t) => t.kind !== first.kind) ?? trends[1];
-  return second ? [first.keyword, second.keyword] : [first.keyword];
+/** 결과·공유에 넣을 키워드: 이번 주 트렌드 중 시트에 가장 마지막에 올라온 것부터 최대 3개 */
+export function pickWeekKeywords(trends: Trend[], max = 3): string[] {
+  return trends.slice(-max).reverse().map((t) => t.keyword);
 }
 
 export function buildShareText(result: QuizResult, keywords: string[]): string {

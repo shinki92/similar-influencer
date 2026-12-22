@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { SkeletonCards } from '../components/SkeletonCards';
 import { copyText, shareText } from '../lib/platform';
 import { saveResultImage } from '../lib/resultImage';
+import { ogImageForAge } from '../config/share';
 import { buildShareText, findRelatedTrend, gradeQuiz, pickWeekKeywords } from '../lib/quiz';
 import { formatWeekLabel } from '../lib/sheet';
 import type { QuizQuestion, Trend } from '../lib/types';
@@ -17,6 +18,8 @@ interface Props {
   questions: QuizQuestion[];
   /** 테스트와 같은 주차의 트렌드 카드 */
   trends: Trend[];
+  /** 이번 주 트렌드(시트 순서). 결과·공유 키워드용 */
+  latestTrends: Trend[];
   stage: QuizStage;
   index: number;
   answers: (number | null)[];
@@ -138,10 +141,10 @@ const REVIEW_GATE_LABELS = {
   dismissed: '광고를 끝까지 보면 해설이 열려요',
 };
 
-function Result({ questions, answers, trends, reviewUnlocked, onRestart, onUnlockReview, onOpenReview }: Props) {
+function Result({ questions, answers, latestTrends, reviewUnlocked, onRestart, onUnlockReview, onOpenReview }: Props) {
   const { openToast } = useToast();
   const result = useMemo(() => gradeQuiz(questions, answers), [questions, answers]);
-  const keywords = useMemo(() => pickWeekKeywords(trends), [trends]);
+  const keywords = useMemo(() => pickWeekKeywords(latestTrends), [latestTrends]);
   const text = useMemo(() => buildShareText(result, keywords), [result, keywords]);
 
   const unlock = useCallback(() => onUnlockReview(), [onUnlockReview]);
@@ -152,7 +155,7 @@ function Result({ questions, answers, trends, reviewUnlocked, onRestart, onUnloc
   };
 
   const handleShare = async () => {
-    const shared = await shareText(text);
+    const shared = await shareText(text, ogImageForAge(result.trendAge));
     if (shared === 'copied') openToast('공유할 수 없는 환경이라 결과를 복사했어요');
     if (shared === 'failed') openToast('공유하지 못했어요. 잠시 후 다시 시도해 주세요');
   };
