@@ -1,7 +1,8 @@
 import { Button, ProgressBar, useToast } from '@toss/tds-mobile';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { SkeletonCards } from '../components/SkeletonCards';
 import { copyText, shareText } from '../lib/platform';
+import { saveResultImage } from '../lib/resultImage';
 import { buildShareText, findRelatedTrend, gradeQuiz, pickWeekKeywords } from '../lib/quiz';
 import { formatWeekLabel } from '../lib/sheet';
 import type { QuizQuestion, Trend } from '../lib/types';
@@ -156,6 +157,17 @@ function Result({ questions, answers, trends, reviewUnlocked, onRestart, onUnloc
     if (shared === 'failed') openToast('공유하지 못했어요. 잠시 후 다시 시도해 주세요');
   };
 
+  const [saving, setSaving] = useState(false);
+  const handleSaveImage = async () => {
+    if (saving) return;
+    setSaving(true);
+    const saved = await saveResultImage(result, keywords);
+    setSaving(false);
+    if (saved === 'saved') openToast('결과 이미지를 저장했어요. 스토리나 카톡에 올려 보세요');
+    if (saved === 'downloaded') openToast('결과 이미지를 내려받았어요');
+    if (saved === 'failed') openToast('이미지를 저장하지 못했어요. 잠시 후 다시 시도해 주세요');
+  };
+
   return (
     <main className="screen">
       <header className="screen-head">
@@ -188,6 +200,11 @@ function Result({ questions, answers, trends, reviewUnlocked, onRestart, onUnloc
         </Button>
         <Button display="block" size="large" onClick={handleShare}>
           공유하기
+        </Button>
+      </div>
+      <div className="mt-8">
+        <Button display="block" size="large" variant="weak" loading={saving} onClick={handleSaveImage}>
+          결과 이미지 저장
         </Button>
       </div>
 
