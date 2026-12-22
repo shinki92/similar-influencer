@@ -35,7 +35,10 @@ function App() {
   return (
     <ToastProvider>
       <div className="app">
-        {/* 앱 이름·뒤로가기는 토스 내비게이션 바가 제공한다. 자체 헤더를 두면 검수에서 중복으로 반려된다. */}
+        <header className="app-head">
+          <p className="app-head__title">1분 토론</p>
+          <p className="app-head__sub">나만 그래?</p>
+        </header>
         <main className="app-main">
           {!ready ? null : tab === "today" ? (
             <TodayTab />

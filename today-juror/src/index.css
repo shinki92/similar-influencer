@@ -50,7 +50,7 @@ html, body, #root { background: var(--bg) !important; }
 .app-head { padding: 16px 20px 8px; }
 .app-head__title { font-size: 20px; font-weight: 800; }
 .app-head__sub { font-size: 13px; color: var(--sub); margin-top: 2px; }
-.app-main { padding: 12px 20px 24px; }
+.app-main { padding: 8px 20px 24px; }
 
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .card { background: var(--card); border-radius: 20px; padding: 20px; }
