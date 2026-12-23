@@ -1,3 +1,4 @@
+import { closeView, graniteEvent } from '@apps-in-toss/web-framework';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
 import { TabBar, type TabId } from './components/TabBar';
@@ -11,12 +12,14 @@ import { TrendsTab } from './screens/TrendsTab';
 
 /**
  * 화면 상태. 라우터 없이 history.state에만 실어서
- * 토스 내비게이션 바의 뒤로가기(=브라우저 뒤로가기)로 이전 문제·이전 화면에 돌아갈 수 있어요.
+ * 토스 내비게이션 바의 뒤로가기로 이전 문제·이전 화면에 돌아갈 수 있어요.
+ * depth는 첫 화면에서 몇 번 앞으로 이동했는지예요. 0이면 첫 화면이라 뒤로가기 시 미니앱을 닫아요.
  */
 interface Route {
   tab: TabId;
   stage: QuizStage;
   index: number;
+  depth?: number;
 }
 
 const HOME: Route = { tab: 'quiz', stage: 'intro', index: 0 };
@@ -36,7 +39,11 @@ function App() {
   const [focusTrend, setFocusTrend] = useState<Trend | null>(null);
 
   /* ── 내비게이션 ── */
-  const navigate = useCallback((next: Route, mode: 'push' | 'replace' = 'push') => {
+  const routeRef = useRef<Route>(HOME);
+  const navigate = useCallback((target: Route, mode: 'push' | 'replace' = 'push') => {
+    const current = routeRef.current.depth ?? 0;
+    const next: Route = { ...target, depth: target.depth ?? (mode === 'push' ? current + 1 : current) };
+    routeRef.current = next;
     try {
       if (mode === 'push') window.history.pushState(next, '');
       else window.history.replaceState(next, '');
@@ -54,11 +61,34 @@ function App() {
       // noop
     }
     const onPop = (event: PopStateEvent) => {
-      setRoute(isRoute(event.state) ? event.state : HOME);
+      const next = isRoute(event.state) ? event.state : HOME;
+      routeRef.current = next;
+      setRoute(next);
       window.scrollTo(0, 0);
     };
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+
+    // 토스 내비게이션 바 뒤로가기: 구독하면 기본 동작이 막히므로 직접 처리해요.
+    // 첫 화면(depth 0)이면 미니앱을 닫고, 아니면 이전 화면으로 돌아가요.
+    let unsubscribe: (() => void) | undefined;
+    try {
+      unsubscribe = graniteEvent.addEventListener('backEvent', {
+        onEvent: () => {
+          if ((routeRef.current.depth ?? 0) <= 0) {
+            closeView().catch(() => {});
+            return;
+          }
+          window.history.back();
+        },
+        onError: () => {},
+      });
+    } catch {
+      // 토스 앱이 아닌 환경(브라우저)에서는 브라우저 기본 뒤로가기를 써요
+    }
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      unsubscribe?.();
+    };
   }, []);
 
   /* ── 데이터 ── */
@@ -147,7 +177,7 @@ function App() {
       window.history.back();
       return;
     }
-    navigate(HOME, 'replace');
+    navigate({ ...HOME, depth: 0 }, 'replace');
   }, [navigate, route.stage]);
 
   const handleRestart = useCallback(() => {
@@ -155,7 +185,7 @@ function App() {
     setReviewUnlocked(false);
     // 다시 풀 때는 아직 안 나온 문제 위주로 새 세트를 뽑아요
     setQuestions(pickQuizSet(poolRef.current, seenNos.current));
-    navigate(HOME, 'replace');
+    navigate({ ...HOME, depth: 0 }, 'replace');
   }, [navigate]);
 
   const handleUnlockReview = useCallback(() => {
